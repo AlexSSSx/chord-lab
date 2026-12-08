@@ -74,7 +74,20 @@ main{width:100%;max-width:none;padding:8px;grid-template-columns:minmax(0,1fr)}
   #roots{grid-template-columns:repeat(12,minmax(0,1fr))}
   #types{grid-template-columns:repeat(12,minmax(0,1fr))}
   #progression,#graphs{padding:10px}
-  #steps{gap:8px}
+  #steps{--diagram-gap:8px;gap:var(--diagram-gap)}
+  #steps>.chord-card:only-child{
+    grid-column:1 / -1;
+    justify-self:center;
+    width:calc((100% - var(--diagram-gap)) / 2);
+  }
   .xy{grid-template-columns:minmax(110px,155px) minmax(0,1fr);gap:16px}
   .xy svg{width:100%;height:auto;aspect-ratio:1}
+}
+@media (min-width:900px){
+  .progress-toolbar{display:grid;grid-template-columns:minmax(200px,1fr) minmax(270px,2fr) minmax(165px,1fr);align-items:center;gap:4px 16px}
+  .progress-toolbar #next-chord-panel{display:contents}
+  #next-chord-panel>.progress-toggle{grid-area:1 / 1}
+  .progress-toolbar>.progress-controls{grid-area:1 / 2;margin-top:0;flex-wrap:nowrap}
+  .progress-toolbar .diagram-scale{grid-area:1 / 3}
+  .progress-toolbar #next-hint,.progress-toolbar #next-options,.progress-toolbar .clear-confirm{grid-column:1 / -1}
 }
