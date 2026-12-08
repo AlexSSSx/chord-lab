@@ -27,7 +27,18 @@ el('pair').innerHTML=ns.length===1?'<option value="-1">Self / phase</option>':'<
 el('pair').value=String(pair);
 let s='<rect x="3" y="3" width="144" height="144" rx="3" fill="#101010" stroke="#aaa"/>';
 pairs.forEach(([i,j],k)=>{if(pair!==-1&&pair!==k)return;const a=f(ns[i]),b=f(ns[j]);const duration=cycles/Math.min(a,b);const steps=Math.max(900,Math.ceil(duration*Math.max(a,b)*48));const path=Array.from({length:steps+1},(_,p)=>{const t=p/steps*duration;return(p?'L':'M')+(75+66*Math.sin(2*Math.PI*a*t)).toFixed(2)+','+(75-66*Math.sin(2*Math.PI*b*t+phase*Math.PI/180)).toFixed(2)}).join(' ');s+='<path d="'+path+'" stroke="'+colors[k%colors.length]+'" stroke-width="1.25" opacity="'+(pair===-1?.78:1)+'" fill="none"/>'});el('xy').innerHTML=s}
-el('phase').oninput=()=>{phase=Number(el('phase').value);el('phaseLabel').textContent='XY Phase '+phase+'°';lissajous()};
+function updateSliderFill(slider){
+  const progress=(Number(slider.value)-Number(slider.min))/(Number(slider.max)-Number(slider.min));
+  slider.style.setProperty('--slider-progress',`${progress*100}%`);
+}
+el('phase').oninput=()=>{
+  phase=Number(el('phase').value);
+  const output=el('phase-value');
+  if(output) output.textContent=phase+'°';
+  else el('phaseLabel').textContent='XY Phase '+phase+'°';
+  updateSliderFill(el('phase'));
+  lissajous();
+};
 el('pair').onchange=()=>{pair=Number(el('pair').value);lissajous()};
 function piano(ns){const low=Math.min(...ns),high=Math.max(...ns);const all=Array.from({length:88},(_,i)=>21+i).filter(n=>[0,2,4,5,7,9,11].includes(pc(n)));let k=all.findIndex(n=>n>low)-1;if(k<0)k=0;let start=Math.max(0,k-[0,2,4,5,7,9,11].indexOf(pc(all[k])));while(start<k&&all[start+14]<high)start++;start=Math.min(start,all.length-15);const white=all.slice(start,start+15);let s='',w=350/white.length;white.forEach((n,i)=>s+='<rect x="'+(i*w+.5)+'" y="8" width="'+(w-1)+'" height="88" rx="2" stroke="#888" fill="'+(colors[ns.indexOf(n)]||'#fafafa')+'"/><text x="'+(i*w+w/2)+'" y="88" text-anchor="middle" font-size="8" fill="#333">'+names[pc(n)]+'</text>');white.forEach((n,i)=>{if(white[i+1]-n===2)s+='<rect x="'+((i+1)*w-w*.32)+'" y="8" width="'+w*.64+'" height="55" rx="2" fill="'+(colors[ns.indexOf(n+1)]||'#252525')+'"/>'});return s}
 function fretboard(a,ns,voicing,type){let s='',idx=0;const positive=a.filter(x=>x>0),start=positive.length?Math.max(1,Math.min(...positive)):1;let base=start<=2?1:start; if(positive.length&&Math.max(...positive)>base+3)base=Math.max(...positive)-3;
@@ -121,6 +132,7 @@ el('diagram-scale').oninput=()=>{
   el('steps').style.setProperty('--cards-per-row',columns);
   el('cards-per-row').textContent=label;
   el('diagram-scale').setAttribute('aria-valuetext',label);
+  updateSliderFill(el('diagram-scale'));
 };
 function selectStep(index){
   if(!progression[index]) return;
