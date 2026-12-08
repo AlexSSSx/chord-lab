@@ -29,12 +29,20 @@
 .progress-toggle input:checked::before{justify-self:end}
 .diagram-scale{font-size:12px;color:#aeb8c8}
 .diagram-scale input{grid-column:1 / -1;min-height:20px}
+.phase-control,.diagram-scale{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;row-gap:0}
+.phase-control output,.diagram-scale output{font-size:12px;color:#d7d9df;font-variant-numeric:tabular-nums}
+input.chord-slider[type=range]{appearance:none;-webkit-appearance:none;display:block;grid-column:1 / -1;height:24px;padding:0;border:0;background:transparent;cursor:pointer;--slider-track:linear-gradient(to right,#428ee5 var(--slider-progress,0%),#3c4149 var(--slider-progress,0%))}
+.chord-slider::-webkit-slider-runnable-track{height:3px;border-radius:4px;background:var(--slider-track)}
+.chord-slider::-moz-range-track{height:3px;border-radius:4px;background:var(--slider-track)}
+.chord-slider::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:10px;margin-top:-3.5px;border:0;border-radius:8px;background:#f6f7fa}
+.chord-slider::-moz-range-thumb{width:15px;height:10px;border:0;border-radius:8px;background:#f6f7fa}
+.chord-slider:focus-visible{outline:2px solid #6db4ff;outline-offset:1px;border-radius:4px}
 </style><main>
 <div class="panel switch" id="mode"></div><div class="panel switch" id="voicing"></div><div class="panel buttons" id="roots"></div><div class="panel buttons" id="types"></div>
 <div class="panel switch" id="variants"><button id="prevVariant">−</button><button id="nextVariant">+</button></div><div id="octaves" class="panel switch"><button id="octDown" aria-label="Lower octave">−</button><span id="octLabel"></span><button id="octUp" aria-label="Higher octave">+</button></div><header class="panel"><span id="name">C</span><div id="notes"></div><button id="play" aria-label="Play chord">▶</button></header>
 <details class="panel" id="progression" open><summary id="progressTitle">Progression</summary>
 <div class="diagram-scale"><label for="diagram-scale">Diagram size</label><output id="cards-per-row" for="diagram-scale">4 per row</output>
-<input id="diagram-scale" type="range" min="0" max="3" step="1" value="0" aria-valuetext="4 per row"></div>
+<input id="diagram-scale" class="chord-slider" type="range" min="0" max="3" step="1" value="0" aria-valuetext="4 per row"></div>
 <div id="steps" role="group" aria-label="Progression steps"></div>
 <div class="progress-controls">
 <button id="stepPrev" aria-label="Previous chord">←</button><button id="stepNext" aria-label="Next chord">→</button>
@@ -56,7 +64,7 @@
 <div class="graph-section"><h2>Chord structure · root position</h2><svg id="formula" viewBox="0 0 350 105" style="width:100%;display:block" aria-label="Chord intervals in semitones"></svg></div>
 <div class="graph-section"><svg id="overlay" viewBox="0 0 350 95" aria-label="Individual overlapping sine waves"></svg></div>
 <div class="graph-section"><svg id="sum" viewBox="0 0 350 105" aria-label="Combined waveform"></svg></div>
-<div class="graph-section"><div class="xy"><svg id="xy" viewBox="0 0 150 150" aria-label="Lissajous curves"></svg><div class="xy-controls"><label for="scale">Time scale</label><select id="scale"><option value="5">5 ms</option><option value="20" selected>20 ms</option><option value="50">50 ms</option><option value="100">100 ms</option></select><label for="cycles">Lissajous cycles</label><select id="cycles"><option>1</option><option selected>4</option><option>8</option><option>16</option><option>32</option></select><select id="pair" aria-label="Note pair"></select><label for="phase" id="phaseLabel">XY Phase 0°</label><input id="phase" title="Visual phase only; does not change audio" type="range" min="0" max="360" value="0" step="1"></div></div></div>
+<div class="graph-section"><div class="xy"><svg id="xy" viewBox="0 0 150 150" aria-label="Lissajous curves"></svg><div class="xy-controls"><label for="scale">Time scale</label><select id="scale"><option value="5">5 ms</option><option value="20" selected>20 ms</option><option value="50">50 ms</option><option value="100">100 ms</option></select><label for="cycles">Lissajous cycles</label><select id="cycles"><option>1</option><option selected>4</option><option>8</option><option>16</option><option>32</option></select><select id="pair" aria-label="Note pair"></select><div class="phase-control"><label for="phase" id="phaseLabel">XY Phase</label><output id="phase-value" for="phase">0°</output><input id="phase" class="chord-slider" title="Visual phase only; does not change audio" type="range" min="0" max="360" value="0" step="1"></div></div></div></div>
 </details>
 </main>
 <script src="./app.js"></script></html>
