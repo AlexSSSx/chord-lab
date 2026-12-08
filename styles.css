@@ -1,0 +1,46 @@
+*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:#101113;color:#d7d9df;font:14px -apple-system,BlinkMacSystemFont,system-ui,sans-serif}main{max-width:480px;margin:auto;padding:8px;display:grid;gap:5px}.panel{background:#1d1f23;border:1px solid #2b2e34;border-radius:12px;padding:6px}.buttons{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}.switch{display:grid;grid-template-columns:1fr 1fr;gap:3px}button,select{font:inherit;color:#c9cbd1;background:#292c32;border:1px solid transparent;border-radius:6px;min-width:0;padding:5px 2px}button{cursor:pointer;min-height:29px}button.active{background:#236fbd;color:#fff}button:disabled{opacity:.28;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #6db4ff}#types button:first-child{grid-column:span 6}#octaves{grid-template-columns:1fr 2fr 1fr;align-items:center;text-align:center}header{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;align-items:center;gap:4px;height:50px}#name{font-size:17px;font-weight:650;overflow-wrap:anywhere}#notes{display:flex;justify-content:center;align-items:center;gap:clamp(3px,1vw,10px);text-align:center;font-size:10px;font-variant-numeric:tabular-nums}#notes span{min-width:0;line-height:1.35;white-space:nowrap}#play{width:36px;justify-self:end;color:white;background:#236fbd;font-size:17px}svg{width:100%;display:block}#instrument{height:76px}#overlay,#sum{height:65px}.xy{display:grid;grid-template-columns:124px minmax(0,1fr);gap:10px;align-items:center}.xy svg{height:124px;width:124px}.xy-controls{display:grid;gap:2px;min-width:0}.xy-controls label{font-size:12px;color:#a9acb5}select{width:100%;font-size:12px;padding:5px}input[type=range]{width:100%;accent-color:#398ee8;margin:0}#status{font-size:10px;line-height:13px;height:13px;margin:0;color:#a9acb5;text-align:center;white-space:nowrap;overflow:hidden}#phaseLabel{font-variant-numeric:tabular-nums} @media(max-height:700px){main{gap:3px;padding:5px}.panel{padding:4px}button{min-height:26px;padding:3px 2px}#instrument{height:76px}#overlay,#sum{height:65px}.xy{grid-template-columns:106px minmax(0,1fr)}.xy svg{width:106px;height:106px}}
+#voicing{grid-template-columns:repeat(2,1fr)}#progression summary{cursor:pointer;padding:4px;color:#aeb8c8}
+#steps{display:grid;grid-template-columns:repeat(var(--cards-per-row,2),minmax(0,1fr));gap:4px;padding:4px 0}
+#steps:empty{display:none}
+#steps button{min-width:0;padding:4px;text-align:left;border-color:#393d45;display:grid;align-content:space-between;overflow-wrap:anywhere}
+#steps button.active{background:#203c58;border-color:#6db4ff}
+.step-diagram{display:block;width:100%;aspect-ratio:350 / 104;margin-top:3px}
+.step-meta{display:block;font-size:10px;line-height:1.2;color:#c1cada}
+.step-unavailable{display:grid;place-items:center;font-size:11px;text-align:center}
+.progress-controls{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.progress-controls button{flex:1;padding-inline:6px;white-space:nowrap}
+#progressHint,#comparison,#progressStorage{margin:5px 0 0;font-size:12px;color:#aeb8c8}
+#next-chord-panel{display:grid;grid-template-columns:1fr;gap:4px;margin-top:6px;padding-top:6px;border-top:1px solid #34373d}
+#next-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(45px,1fr));gap:4px}
+#next-options[hidden],#next-hint[hidden]{display:none}
+#next-options button,#roots button.suggested{border-color:#6fbda1;color:#acf0d6;background:#203831}
+#next-hint{margin:0;color:#aeb8c8;font-size:12px}
+#graphs>summary{cursor:pointer;padding:4px;color:#aeb8c8}
+.graph-section{border-top:1px solid #34373d;padding:5px 0}
+.graph-section h2{margin:0 4px 3px;color:#aeb8c8;font-size:12px;font-weight:500}
+.progress-toggle,.diagram-scale{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px;padding:4px}
+.progress-toggle{min-height:36px;cursor:pointer}
+.progress-toggle input{appearance:none;-webkit-appearance:none;display:grid;align-items:center;width:39px;height:22px;margin:0;padding:2px;border:1px solid #777c86;border-radius:20px;background:#494d56;cursor:pointer}
+.progress-toggle input::before{content:"";width:16px;height:16px;border-radius:50%;background:#fff}
+.progress-toggle input:checked{background:#236fbd;border-color:#6db4ff}
+.progress-toggle input:checked::before{justify-self:end}
+.diagram-scale{font-size:12px;color:#aeb8c8}
+.diagram-scale input{grid-column:1 / -1;min-height:20px}
+.phase-control,.diagram-scale{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;row-gap:0}
+.phase-control output,.diagram-scale output{font-size:12px;color:#d7d9df;font-variant-numeric:tabular-nums}
+input.chord-slider[type=range]{appearance:none;-webkit-appearance:none;display:block;grid-column:1 / -1;height:24px;padding:0;border:0;cursor:pointer;background:linear-gradient(#428ee5,#428ee5) left center / var(--slider-progress,0%) 3px no-repeat, linear-gradient(#3c4149,#3c4149) left center / 100% 3px no-repeat}
+.chord-slider::-webkit-slider-runnable-track{height:3px;border-radius:4px;background:transparent}
+.chord-slider::-moz-range-track{height:3px;border-radius:4px;background:transparent}
+.chord-slider::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:10px;margin-top:-3.5px;border:0;border-radius:8px;background:#f6f7fa}
+.chord-slider::-moz-range-thumb{width:15px;height:10px;border:0;border-radius:8px;background:#f6f7fa}
+.chord-slider:focus-visible{outline:2px solid #6db4ff;outline-offset:1px;border-radius:4px}
+#steps button{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#steps button.drag-source{opacity:.45}
+#steps button.drag-target{outline:2px solid #6db4ff;outline-offset:-2px}
+#progression.drag-remove{border-color:#e77b83}
+.drag-card{position:fixed;z-index:10;pointer-events:none;display:block;padding:5px;text-align:left;background:#203c58;border-color:#6db4ff;opacity:.94}
+.drag-card.drag-remove{background:#522e37;border-color:#e77b83}
+.clear-confirm{margin-top:5px;padding:6px;border:1px solid #69505a;border-radius:6px}
+.clear-confirm[hidden]{display:none}
+.clear-confirm p{margin:0;color:#d7d9df;font-size:12px}
+#stepConfirmClear{border-color:#ad646d;color:#ffd2d6}

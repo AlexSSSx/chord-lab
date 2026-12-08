@@ -170,7 +170,7 @@ function renderProgression(){
     let button=row.children[index];
     if(!button){
       button=document.createElement('button');
-      button.onclick=()=>selectStep(index);
+      button.onclick=event=>{if(event.detail===0||!suppressCardClick) selectStep(index)};
       row.append(button);
     }
     const label=names[item.root]+types[item.type][1];
@@ -189,20 +189,36 @@ function renderProgression(){
   });
   while(row.children.length>progression.length) row.lastElementChild.remove();
   if(focused>=progression.length&&step>=0) row.children[step].focus();
-  el('stepPrev').disabled=step<=0;
-  el('stepNext').disabled=step>=progression.length-1;
+  el('stepClear').disabled=!progression.length;
+  if(!progression.length) showClearConfirmation(false);
   el('stepAdd').disabled=type===0||!ns.length;
   el('stepUpdate').disabled=step<0||type===0||!ns.length;
-  el('stepLeft').disabled=step<=0;
-  el('stepRight').disabled=step<0||step>=progression.length-1;
-  el('stepRemove').disabled=step<0;
   el('progressHint').textContent=type===0?'Select a chord to add a step.':
     !progression.length?'Choose a chord above, then tap Add current.':
-    step<0?'Tap a chord to start.':'Step '+(step+1)+' of '+progression.length;
+    'Drag to reorder. Drop outside Progression to remove.';
   renderComparison();
 }
-el('stepPrev').onclick=()=>selectStep(step-1);
-el('stepNext').onclick=()=>selectStep(step+1);
+function showClearConfirmation(open){
+  el('clearConfirm').hidden=!open;
+  el('stepClear').setAttribute('aria-expanded',String(open));
+}
+el('stepClear').onclick=()=>{
+  if(!progression.length) return;
+  showClearConfirmation(true);
+  el('stepCancelClear').focus();
+};
+el('stepCancelClear').onclick=()=>{
+  showClearConfirmation(false);
+  el('stepClear').focus();
+};
+el('stepConfirmClear').onclick=()=>{
+  if(el('clearConfirm').hidden||!progression.length) return;
+  progression.length=0;
+  step=-1;
+  saveProgression();
+  renderProgression();
+  el('stepAdd').focus();
+};
 el('compare').onchange=renderComparison;
 el('stepAdd').onclick=()=>{
   progression.push(captureStep());
@@ -214,23 +230,95 @@ el('stepUpdate').onclick=()=>{
   saveProgression();
   selectStep(step);
 };
-function moveStep(direction){
-  const next=step+direction;
-  [progression[step],progression[next]]=[progression[next],progression[step]];
+
+const stepGrid=el('steps'), progressionPanel=el('progression');
+let cardDrag=null, suppressCardClick=false;
+function editSteps(from,to){
+  if(from===to) return;
+  const selected=progression[step];
+  const [moved]=progression.splice(from,1);
+  if(to>=0) progression.splice(to,0,moved);
+  step=progression.indexOf(selected);
   saveProgression();
-  selectStep(next);
-}
-el('stepLeft').onclick=()=>moveStep(-1);
-el('stepRight').onclick=()=>moveStep(1);
-el('stepRemove').onclick=()=>{
-  progression.splice(step,1);
-  saveProgression();
-  step=Math.min(step,progression.length-1);
-  if(step>=0) selectStep(step);
+  if(selected===moved&&to<0&&progression.length) selectStep(Math.min(from,progression.length-1));
   else renderProgression();
+}
+function containsPoint(bounds,x,y){
+  return x>=bounds.left&&x<=bounds.right&&y>=bounds.top&&y<=bounds.bottom;
+}
+stepGrid.onpointerdown=event=>{
+  if(cardDrag||!event.isPrimary||event.button!==0) return;
+  suppressCardClick=false;
+  const button=event.target.closest('button');
+  if(!button||button.parentElement!==stepGrid) return;
+  cardDrag={button,id:event.pointerId,x:event.clientX,y:event.clientY,
+    from:[...stepGrid.children].indexOf(button),to:null,ghost:null};
+  button.setPointerCapture(event.pointerId);
 };
-
-
+stepGrid.onpointermove=event=>{
+  const d=cardDrag;
+  if(!d||event.pointerId!==d.id) return;
+  const {clientX:x,clientY:y}=event;
+  if(!d.ghost){
+    if(Math.hypot(x-d.x,y-d.y)<7) return;
+    const rect=d.button.getBoundingClientRect();
+    d.offsetX=d.x-rect.left;
+    d.offsetY=d.y-rect.top;
+    d.ghost=d.button.cloneNode(true);
+    d.ghost.className='drag-card';
+    d.ghost.setAttribute('aria-hidden','true');
+    d.ghost.tabIndex=-1;
+    d.ghost.style.width=rect.width+'px';
+    document.body.append(d.ghost);
+    d.button.classList.add('drag-source');
+    suppressCardClick=true;
+  }
+  d.ghost.style.left=x-d.offsetX+'px';
+  d.ghost.style.top=y-d.offsetY+'px';
+  const remove=!containsPoint(progressionPanel.getBoundingClientRect(),x,y);
+  const cards=[...stepGrid.children];
+  d.to=null;
+  if(remove) d.to=-1;
+  else if(containsPoint(stepGrid.getBoundingClientRect(),x,y)){
+    let nearest=Infinity;
+    cards.forEach((card,index)=>{
+      const rect=card.getBoundingClientRect();
+      const distance=Math.hypot(x-(rect.left+rect.right)/2,y-(rect.top+rect.bottom)/2);
+      if(distance<nearest){
+        nearest=distance;
+        d.to=index;
+      }
+    });
+  }
+  cards.forEach((card,index)=>card.classList.toggle('drag-target',d.to===index&&index!==d.from));
+  progressionPanel.classList.toggle('drag-remove',remove);
+  d.ghost.classList.toggle('drag-remove',remove);
+};
+function finishDrag(event,drop){
+  const d=cardDrag;
+  if(!d||event.pointerId!==d.id) return;
+  if(drop&&d.ghost) stepGrid.onpointermove(event);
+  cardDrag=null;
+  if(!d.ghost) return;
+  d.ghost.remove();
+  d.button.classList.remove('drag-source');
+  for(const card of stepGrid.children) card.classList.remove('drag-target');
+  progressionPanel.classList.remove('drag-remove');
+  if(drop&&d.to!==null) editSteps(d.from,d.to);
+}
+stepGrid.onpointerup=event=>finishDrag(event,true);
+stepGrid.onpointercancel=stepGrid.onlostpointercapture=event=>finishDrag(event,false);
+stepGrid.onkeydown=event=>{
+  const index=[...stepGrid.children].indexOf(event.target);
+  if(index<0) return;
+  const next=event.key==='Delete'?-1:
+    event.altKey&&event.key==='ArrowLeft'?Math.max(0,index-1):
+    event.altKey&&event.key==='ArrowRight'?Math.min(progression.length-1,index+1):null;
+  if(next===null) return;
+  event.preventDefault();
+  editSteps(index,next);
+  (stepGrid.children[next<0?Math.min(index,progression.length-1):next]||el('stepAdd')).focus();
+};
 
 const majorMoves=[[5,1],[7,1],[9,2],[2,2],[7,5],[4,2]];
 const minorMoves=[[5,2],[7,5],[3,1],[8,1],[10,1],[7,2]];
