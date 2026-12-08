@@ -124,15 +124,24 @@ function stepForInstrument(item){
   if(!views.has(key)) views.set(key,resolveChord(item.root,item.type,item.octave,mode,voicing,variant));
   return views.get(key);
 }
-el('diagram-scale').oninput=()=>{
+const wideDiagrams=matchMedia('(min-width:900px)');
+let manualDiagramColumns=null;
+function updateDiagramColumns(){
+  const autoLimit=wideDiagrams.matches?4:2;
+  const columns=manualDiagramColumns??Math.max(1,Math.min(autoLimit,el('steps').children.length));
   const slider=el('diagram-scale');
-  const columns=Number(slider.max)+1-Number(slider.value);
+  slider.value=String(4-columns);
   const label=columns+' per row';
   el('steps').style.setProperty('--cards-per-row',columns);
   el('cards-per-row').textContent=label;
-  el('diagram-scale').setAttribute('aria-valuetext',label);
-  updateSliderFill(el('diagram-scale'));
+  slider.setAttribute('aria-valuetext',label);
+  updateSliderFill(slider);
+}
+el('diagram-scale').oninput=()=>{
+  manualDiagramColumns=4-Number(el('diagram-scale').value);
+  updateDiagramColumns();
 };
+wideDiagrams.addEventListener('change',updateDiagramColumns);
 function selectStep(index){
   if(!progression[index]) return;
   step=index;
@@ -219,6 +228,7 @@ function renderProgression(){
     }
     updateCard(draft,currentChord,-1);
   } else draft?.remove();
+  updateDiagramColumns();
   el('stepClear').disabled=!progression.length;
   if(!progression.length) showClearConfirmation(false);
   el('stepAdd').disabled=type===0||!ns.length;
@@ -401,7 +411,17 @@ const {count}=currentChord;
 ns=currentChord.pitches;
 el('prevVariant').disabled=currentChord.variant<=0||count<=1;el('nextVariant').disabled=currentChord.variant>=count-1;el('prevVariant').textContent='− '+(mode?'Shape':'Inversion');el('nextVariant').textContent=(count?currentChord.variant+1:0)+' / '+count+' +';
 chart('overlay',ns.map((n,i)=>[[n],colors[i]]));chart('sum',ns.length?[[ns,'currentColor']]:[]);lissajous();renderProgression();renderSuggestions()}
-async function playChord(pitches){try{audio ||= new (window.AudioContext||window.webkitAudioContext)();await audio.resume();voices.forEach(o=>{try{o.stop()}catch{}});voices=[];const t=audio.currentTime;pitches.forEach(n=>{const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=f(n);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.25/pitches.length,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+1.4);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+1.45);voices.push(o)})}catch{
+function useMediaPlayback(){
+  try {
+    const session=navigator.audioSession;
+    if(session&&session.type!=='playback') session.type='playback';
+  } catch {
+    // Browsers that reject the session type can still use their default audio path.
+  }
+}
+async function playChord(pitches){
+  useMediaPlayback();
+  try{audio ||= new (window.AudioContext||window.webkitAudioContext)();await audio.resume();voices.forEach(o=>{try{o.stop()}catch{}});voices=[];const t=audio.currentTime;pitches.forEach(n=>{const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=f(n);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.25/pitches.length,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+1.4);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+1.45);voices.push(o)})}catch{
   el('playStatus').textContent='Audio is unavailable in this browser.';
   el('playStatus').hidden=false;
 }}
@@ -412,4 +432,3 @@ if(seedProgression){
   renderProgression();
 }
 updateSliderFill(el('phase'));
-el('diagram-scale').oninput();

@@ -1,32 +1,32 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chords</title>
-<link rel="stylesheet" href="./styles.css?v=a5d030a8b347"><main>
+<link rel="stylesheet" href="./styles.css?v=69691748da3d"><main>
 <div class="chord-controls" role="group" aria-label="Chord controls">
 <div class="mode-controls"><div class="panel switch" id="mode"></div><div class="panel switch" id="voicing"></div></div><div class="panel buttons" id="roots"></div><div class="panel buttons" id="types"></div>
 <div class="register-controls"><div class="panel switch" id="variants"><button id="prevVariant">−</button><button id="nextVariant">+</button></div><div id="octaves" class="panel switch"><button id="octDown" aria-label="Lower octave">−</button><span id="octLabel"></span><button id="octUp" aria-label="Higher octave">+</button></div></div>
 
 </div>
 <section class="panel" id="progression" aria-labelledby="progressTitle"><h2 id="progressTitle">Progression</h2>
-<div class="diagram-scale"><label for="diagram-scale">Diagram size</label><output id="cards-per-row" for="diagram-scale">2 per row</output>
-<input id="diagram-scale" class="chord-slider" type="range" min="0" max="3" step="1" value="2" aria-valuetext="2 per row"></div>
-<div id="steps" role="group" aria-label="Progression steps"></div>
+<section id="next-chord-panel" aria-label="Next chord suggestions">
+<label class="progress-toggle">Suggest next chord<input type="checkbox" role="switch" id="next-suggestions" aria-controls="next-options"></label>
+<p id="next-hint" hidden></p>
+<div id="next-options" role="group" aria-label="Suggested chords" hidden></div>
+</section>
 <div class="progress-controls">
-
 <button id="stepAdd">Add current</button><button id="stepUpdate">Update step</button>
 <button id="stepClear" aria-controls="clearConfirm" aria-expanded="false">Clear</button>
 </div>
 <div class="clear-confirm" id="clearConfirm" role="group" aria-labelledby="clearPrompt" hidden>
 <p id="clearPrompt">Remove all chords from this progression?</p>
 <div class="progress-controls"><button id="stepCancelClear">Cancel</button><button id="stepConfirmClear">Remove all</button></div>
-</div><p id="progressHint" role="status">Choose a chord above, then tap Add current.</p>
+</div>
+<div class="diagram-scale"><label for="diagram-scale">Diagram size</label><output id="cards-per-row" for="diagram-scale">1 per row</output>
+<input id="diagram-scale" class="chord-slider" type="range" min="0" max="3" step="1" value="3" aria-valuetext="1 per row"></div>
+<div id="steps" role="group" aria-label="Progression steps"></div>
+<p id="progressHint" role="status">Choose a chord above, then tap Add current.</p>
+<p id="playStatus" role="status" hidden></p>
 <label class="progress-toggle">Compare with previous<input type="checkbox" role="switch" id="compare" aria-controls="comparison"></label>
 <p id="comparison" aria-live="polite" hidden></p><p id="progressStorage" role="status" hidden></p>
-<section id="next-chord-panel" aria-label="Next chord suggestions">
-<label class="progress-toggle">Suggest next chord<input type="checkbox" role="switch" id="next-suggestions" aria-controls="next-options"></label>
-<p id="next-hint" hidden></p>
-<div id="next-options" role="group" aria-label="Suggested chords" hidden></div>
-</section>
-<p id="playStatus" role="status" hidden></p>
 </section>
 <details class="panel" id="graphs" open><summary>Graphs</summary><div class="graph-layout">
 <div class="graph-section graph-structure"><h2>Chord structure · root position</h2><svg id="formula" viewBox="0 0 350 105" aria-label="Chord intervals in semitones"></svg></div>
@@ -36,4 +36,4 @@
 </div>
 </details>
 </main>
-<script src="./app.js?v=b29faaaef70c"></script></html>
+<script src="./app.js?v=5d19ad3850de"></script></html>
