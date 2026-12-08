@@ -1,16 +1,19 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chords</title>
-<link rel="stylesheet" href="./styles.css?v=9a49ee899ecc"><main>
-<div class="panel switch" id="mode"></div><div class="panel switch" id="voicing"></div><div class="panel buttons" id="roots"></div><div class="panel buttons" id="types"></div>
-<div class="panel switch" id="variants"><button id="prevVariant">−</button><button id="nextVariant">+</button></div><div id="octaves" class="panel switch"><button id="octDown" aria-label="Lower octave">−</button><span id="octLabel"></span><button id="octUp" aria-label="Higher octave">+</button></div><header class="panel"><span id="name">C</span><div id="notes"></div><button id="play" aria-label="Play chord">▶</button></header>
-<details class="panel" id="progression" open><summary id="progressTitle">Progression</summary>
+<link rel="stylesheet" href="./styles.css?v=a5d030a8b347"><main>
+<div class="chord-controls" role="group" aria-label="Chord controls">
+<div class="mode-controls"><div class="panel switch" id="mode"></div><div class="panel switch" id="voicing"></div></div><div class="panel buttons" id="roots"></div><div class="panel buttons" id="types"></div>
+<div class="register-controls"><div class="panel switch" id="variants"><button id="prevVariant">−</button><button id="nextVariant">+</button></div><div id="octaves" class="panel switch"><button id="octDown" aria-label="Lower octave">−</button><span id="octLabel"></span><button id="octUp" aria-label="Higher octave">+</button></div></div>
+
+</div>
+<section class="panel" id="progression" aria-labelledby="progressTitle"><h2 id="progressTitle">Progression</h2>
 <div class="diagram-scale"><label for="diagram-scale">Diagram size</label><output id="cards-per-row" for="diagram-scale">2 per row</output>
 <input id="diagram-scale" class="chord-slider" type="range" min="0" max="3" step="1" value="2" aria-valuetext="2 per row"></div>
 <div id="steps" role="group" aria-label="Progression steps"></div>
 <div class="progress-controls">
 
 <button id="stepAdd">Add current</button><button id="stepUpdate">Update step</button>
-<button id="stepClear" aria-controls="clearConfirm" aria-expanded="false">Clear progression</button>
+<button id="stepClear" aria-controls="clearConfirm" aria-expanded="false">Clear</button>
 </div>
 <div class="clear-confirm" id="clearConfirm" role="group" aria-labelledby="clearPrompt" hidden>
 <p id="clearPrompt">Remove all chords from this progression?</p>
@@ -23,14 +26,14 @@
 <p id="next-hint" hidden></p>
 <div id="next-options" role="group" aria-label="Suggested chords" hidden></div>
 </section>
-</details>
-<svg class="panel" id="instrument" viewBox="0 0 350 104" aria-label="Instrument fingering"></svg>
-<p id="status" role="status"></p>
-<details class="panel" id="graphs" open><summary>Graphs</summary>
-<div class="graph-section"><h2>Chord structure · root position</h2><svg id="formula" viewBox="0 0 350 105" aria-label="Chord intervals in semitones"></svg></div>
-<div class="graph-section"><svg id="overlay" viewBox="0 0 350 95" aria-label="Individual overlapping sine waves"></svg></div>
-<div class="graph-section"><svg id="sum" viewBox="0 0 350 105" aria-label="Combined waveform"></svg></div>
-<div class="graph-section"><div class="xy"><svg id="xy" viewBox="0 0 150 150" aria-label="Lissajous curves"></svg><div class="xy-controls"><label for="scale">Time scale</label><select id="scale"><option value="5">5 ms</option><option value="20" selected>20 ms</option><option value="50">50 ms</option><option value="100">100 ms</option></select><label for="cycles">Lissajous cycles</label><select id="cycles"><option>1</option><option selected>4</option><option>8</option><option>16</option><option>32</option></select><select id="pair" aria-label="Note pair"></select><div class="phase-control"><label for="phase" id="phaseLabel">XY Phase</label><output id="phase-value" for="phase">0°</output><input id="phase" class="chord-slider" title="Visual phase only; does not change audio" type="range" min="0" max="360" value="0" step="1"></div></div></div></div>
+<p id="playStatus" role="status" hidden></p>
+</section>
+<details class="panel" id="graphs" open><summary>Graphs</summary><div class="graph-layout">
+<div class="graph-section graph-structure"><h2>Chord structure · root position</h2><svg id="formula" viewBox="0 0 350 105" aria-label="Chord intervals in semitones"></svg></div>
+<div class="graph-section graph-notes"><svg id="overlay" viewBox="0 0 350 95" aria-label="Individual overlapping sine waves"></svg></div>
+<div class="graph-section graph-sum"><svg id="sum" viewBox="0 0 350 105" aria-label="Combined waveform"></svg></div>
+<div class="graph-section graph-xy"><div class="xy"><svg id="xy" viewBox="0 0 150 150" aria-label="Lissajous curves"></svg><div class="xy-controls"><label for="scale">Time scale</label><select id="scale"><option value="5">5 ms</option><option value="20" selected>20 ms</option><option value="50">50 ms</option><option value="100">100 ms</option></select><label for="cycles">Lissajous cycles</label><select id="cycles"><option>1</option><option selected>4</option><option>8</option><option>16</option><option>32</option></select><select id="pair" aria-label="Note pair"></select><div class="phase-control"><label for="phase" id="phaseLabel">XY Phase</label><output id="phase-value" for="phase">0°</output><input id="phase" class="chord-slider" title="Visual phase only; does not change audio" type="range" min="0" max="360" value="0" step="1"></div></div></div></div>
+</div>
 </details>
 </main>
-<script src="./app.js?v=7ed9edd86605"></script></html>
+<script src="./app.js?v=b29faaaef70c"></script></html>

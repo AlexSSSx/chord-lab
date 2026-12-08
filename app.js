@@ -49,7 +49,7 @@ function basicShapes(notes){
 const found=[];function visit(i,a,left){if(i===6){if(left.length)return;const pos=a.filter(x=>x>0);if(pos.length&&Math.max(...pos)-Math.min(...pos)>3)return;found.push(a);return;}if(left.length>6-i)return;visit(i+1,[...a,-1],left);for(const n of left){const fret=n-tuning[i];if(fret>=0&&fret<=24)visit(i+1,[...a,fret],left.filter(x=>x!==n));}}
 visit(0,[],notes);const score=a=>{const p=a.filter(x=>x>0), first=a.findIndex(x=>x>=0),last=a.length-1-[...a].reverse().findIndex(x=>x>=0);return (p.length?Math.max(...p):0)+3*a.slice(first,last+1).filter(x=>x<0).length+(p.length?Math.max(...p)-Math.min(...p):0)};return found.sort((a,b)=>score(a)-score(b));}
 function singleGuitar(n){const options=tuning.map((m,i)=>({i,fret:n-m})).filter(x=>x.fret>=0&&x.fret<=24).sort((a,b)=>a.fret-b.fret);if(!options.length)return null;return tuning.map((_,i)=>i===options[0].i?options[0].fret:-1)}
-el('scale').onchange=()=>{timeMs=Number(el('scale').value);draw()};el('cycles').onchange=()=>{cycles=Number(el('cycles').value);lissajous()};el('prevVariant').onclick=()=>{variant--;draw()};el('nextVariant').onclick=()=>{variant++;draw()};
+el('scale').onchange=()=>{timeMs=Number(el('scale').value);draw()};el('cycles').onchange=()=>{cycles=Number(el('cycles').value);lissajous()};el('prevVariant').onclick=()=>{variant=currentChord.variant-1;draw()};el('nextVariant').onclick=()=>{variant=currentChord.variant+1;draw()};
 el('octDown').onclick=()=>{if(octave>minOctave(root,mode))octave--;variant=0;draw()};
 el('octUp').onclick=()=>{if(octave<maxOctave(root,type,mode,voicing))octave++;variant=0;draw()};
 const common={ '0:1':[-1,3,2,0,1,0], '2:1':[-1,-1,0,2,3,2], '4:1':[0,2,2,1,0,0], '5:1':[1,3,3,2,1,1], '7:1':[3,2,0,0,0,3], '9:1':[-1,0,2,2,2,0], '11:1':[-1,2,4,4,4,2], '9:2':[-1,0,2,2,1,0], '4:2':[0,2,2,0,0,0], '2:2':[-1,-1,0,2,3,1], '0:2':[-1,3,5,5,4,3], '5:2':[1,3,3,1,1,1], '7:2':[3,5,5,3,3,3], '11:2':[-1,2,4,4,3,2], '0:5':[-1,3,2,3,1,3], '2:5':[-1,-1,0,2,1,2], '4:5':[0,2,0,1,0,0], '7:5':[3,2,0,0,0,1], '9:5':[-1,0,2,0,2,0], '11:5':[-1,2,1,2,0,2], '0:6':[-1,3,2,0,0,0], '9:7':[-1,0,2,0,1,0], '4:7':[0,2,0,0,0,0], '2:9':[-1,-1,0,2,3,3], '2:8':[-1,-1,0,2,3,0] };
@@ -59,9 +59,10 @@ function maxOctave(root,type,mode,voicing){let offsets=types[type][2];let top=Ma
 function structure(){const offsets=types[type][2], labels=[['R'],['R','3','5'],['R','♭3','5'],['R','♭3','♭5'],['R','3','♯5'],['R','3','5','♭7'],['R','3','5','7'],['R','♭3','5','♭7'],['R','2','5'],['R','4','5'],['R','3','5','6'],['R','♭3','5','6'],['R','3','5','9']][type];const x=n=>21+n*22;let h='<text x="12" y="12" font-size="10" fill="currentColor">Formula: '+offsets.join(' · ')+' (semitones)</text><path d="M21 53 H329" stroke="#62666e"/>';for(let n=0;n<=14;n++)h+=`<path d="M${x(n)} 46 V60" stroke="#62666e"/><text x="${x(n)}" y="73" font-size="9" text-anchor="middle" fill="#a1a5ad">${n}</text>`;offsets.forEach((n,i)=>{h+=`<circle cx="${x(n)}" cy="53" r="5" fill="${i?'#75b6ff':'#236fbd'}"/><text x="${x(n)}" y="89" font-size="10" text-anchor="middle" fill="#91c5ff">${names[(root+n)%12]}</text><text x="${x(n)}" y="101" font-size="9" text-anchor="middle" fill="#a1a5ad">${labels[i]}</text>`;if(i){let a=x(offsets[i-1]),b=x(n);h+=`<path d="M${a} 43 V32 H${b} V43" fill="none" stroke="#75b6ff"/><text x="${(a+b)/2}" y="28" font-size="10" text-anchor="middle" fill="#91c5ff">${n-offsets[i-1]}</text>`}});el('formula').innerHTML=h;}
 
 const progressionKey='chord-lab-progression-v1';
-let progression=[], step=-1;
+let progression=[], step=-1, seedProgression=true, currentChord;
 try {
   const saved=JSON.parse(localStorage.getItem(progressionKey));
+  seedProgression=!Array.isArray(saved);
   if(Array.isArray(saved)) progression=saved.filter(item=>
     item && Number.isInteger(item.root) && names[item.root] &&
     Number.isInteger(item.type) && item.type>0 && types[item.type] &&
@@ -84,7 +85,7 @@ function saveProgression(){
   }
 }
 function captureStep(){
-  return {root,type,octave,mode,voicing,variant,pitches:[...ns]};
+  return {root,type,octave,mode,voicing,variant:currentChord.variant,pitches:[...ns]};
 }
 function resolveChord(root,type,octave,mode,voicing,variant){
   octave=Math.max(minOctave(root,mode),Math.min(maxOctave(root,type,mode,voicing),octave));
@@ -114,20 +115,18 @@ function resolveChord(root,type,octave,mode,voicing,variant){
 }
 const stepViews=new WeakMap();
 function stepForInstrument(item){
-  const key=mode+':'+voicing;
+  const key=mode+':'+voicing+':'+variant;
   let views=stepViews.get(item);
   if(!views){
     views=new Map();
     stepViews.set(item,views);
   }
-  if(!views.has(key)){
-    const variant=item.mode===mode&&item.voicing===voicing?item.variant:(!mode&&voicing===1?1:0);
-    views.set(key,resolveChord(item.root,item.type,item.octave,mode,voicing,variant));
-  }
+  if(!views.has(key)) views.set(key,resolveChord(item.root,item.type,item.octave,mode,voicing,variant));
   return views.get(key);
 }
 el('diagram-scale').oninput=()=>{
-  const columns=4-Number(el('diagram-scale').value);
+  const slider=el('diagram-scale');
+  const columns=Number(slider.max)+1-Number(slider.value);
   const label=columns+' per row';
   el('steps').style.setProperty('--cards-per-row',columns);
   el('cards-per-row').textContent=label;
@@ -137,7 +136,7 @@ el('diagram-scale').oninput=()=>{
 function selectStep(index){
   if(!progression[index]) return;
   step=index;
-  ({root,type,octave,mode,voicing,variant}=stepForInstrument(progression[index]));
+  ({root,type,octave}=progression[index]);
   pair=-1;
   draw();
 
@@ -161,34 +160,65 @@ function progressionDiagram(item){
   if(!item.mode) return piano(item.pitches);
   return item.shape ? fretboard(item.shape,item.pitches,item.voicing,item.type) : '';
 }
+function makeCard(index){
+  const card=document.createElement('div');
+  card.className='chord-card';
+  const select=document.createElement('button');
+  select.className='card-select';
+  if(index>=0) select.onclick=event=>{if(event.detail===0||!suppressCardClick) selectStep(index)};
+  const play=document.createElement('button');
+  play.className='card-play';
+  play.onclick=()=>playChord(index<0?currentChord.pitches:stepForInstrument(progression[index]).pitches);
+  card.append(select,play);
+  return card;
+}
+function updateCard(card,item,index){
+  const [select,play]=card.children;
+  const label=item.type===0?note(item.base[0]):names[item.root]+types[item.type][1];
+  const signature=JSON.stringify(item);
+  if(select.dataset.shape!==signature){
+    const diagram=progressionDiagram(item);
+    select.innerHTML='<strong>'+label+'</strong>'+'<span class="step-meta">'+item.pitches.map(note).join(' ')+'</span>'+
+      (diagram?'<svg class="step-diagram" viewBox="'+(item.mode?'0 0 310 98':'0 0 350 104')+
+        '" aria-hidden="true">'+diagram+'</svg>':
+        '<span class="step-diagram step-unavailable">No compact fingering</span>');
+    select.dataset.shape=signature;
+  }
+  play.setAttribute('aria-label','Play '+label);
+  play.disabled=!item.pitches.length;
+  if(index<0){
+    select.tabIndex=-1;
+    select.setAttribute('aria-label','Current chord: '+label+' (not added)');
+  } else {
+    select.setAttribute('aria-label',(index+1)+'. '+label+(item.mode?' · Guitar':' · Piano'));
+    select.classList.toggle('active',index===step);
+    select.setAttribute('aria-pressed',String(index===step));
+  }
+}
+function savedCards(){
+  return [...el('steps').children].filter(card=>!card.classList.contains('draft-card'));
+}
 function renderProgression(){
   el('progressTitle').textContent='Progression'+(progression.length?' · '+progression.length:'');
   const row=el('steps');
-  const focused=[...row.children].indexOf(document.activeElement);
+  let draft=row.querySelector('.draft-card');
+  const cards=savedCards();
   progression.forEach((stored,index)=>{
-    const item=stepForInstrument(stored);
-    let button=row.children[index];
-    if(!button){
-      button=document.createElement('button');
-      button.onclick=event=>{if(event.detail===0||!suppressCardClick) selectStep(index)};
-      row.append(button);
-    }
-    const label=names[item.root]+types[item.type][1];
-    const signature=JSON.stringify(item);
-    if(button.dataset.shape!==signature){
-      const diagram=progressionDiagram(item);
-      button.innerHTML='<strong>'+label+'</strong><span class="step-meta">'+item.pitches.map(note).join(' ')+'</span>'+
-        (diagram?'<svg class="step-diagram" viewBox="'+(item.mode?'0 0 310 98':'0 0 350 104')+
-          '" aria-hidden="true">'+diagram+'</svg>':
-          '<span class="step-diagram step-unavailable">No compact fingering</span>');
-      button.dataset.shape=signature;
-    }
-    button.setAttribute('aria-label',(index+1)+'. '+label+(item.mode?' · Guitar':' · Piano'));
-    button.classList.toggle('active',index===step);
-    button.setAttribute('aria-pressed',String(index===step));
+    const card=cards[index]||makeCard(index);
+    if(!cards[index]) row.insertBefore(card,draft);
+    updateCard(card,stepForInstrument(stored),index);
   });
-  while(row.children.length>progression.length) row.lastElementChild.remove();
-  if(focused>=progression.length&&step>=0) row.children[step].focus();
+  cards.slice(progression.length).forEach(card=>card.remove());
+  const selected=progression[step];
+  const hasDraft=!selected||selected.root!==root||selected.type!==type||stepForInstrument(selected).octave!==octave;
+  if(hasDraft){
+    if(!draft){
+      draft=makeCard(-1);
+      draft.classList.add('draft-card');
+      row.append(draft);
+    }
+    updateCard(draft,currentChord,-1);
+  } else draft?.remove();
   el('stepClear').disabled=!progression.length;
   if(!progression.length) showClearConfirmation(false);
   el('stepAdd').disabled=type===0||!ns.length;
@@ -249,10 +279,11 @@ function containsPoint(bounds,x,y){
 stepGrid.onpointerdown=event=>{
   if(cardDrag||!event.isPrimary||event.button!==0) return;
   suppressCardClick=false;
-  const button=event.target.closest('button');
-  if(!button||button.parentElement!==stepGrid) return;
-  cardDrag={button,id:event.pointerId,x:event.clientX,y:event.clientY,
-    from:[...stepGrid.children].indexOf(button),to:null,ghost:null};
+  const button=event.target.closest('.card-select');
+  const card=button?.parentElement;
+  if(!card||card.parentElement!==stepGrid||card.classList.contains('draft-card')) return;
+  cardDrag={button,card,id:event.pointerId,x:event.clientX,y:event.clientY,
+    from:savedCards().indexOf(card),to:null,ghost:null};
   button.setPointerCapture(event.pointerId);
 };
 stepGrid.onpointermove=event=>{
@@ -276,7 +307,7 @@ stepGrid.onpointermove=event=>{
   d.ghost.style.left=x-d.offsetX+'px';
   d.ghost.style.top=y-d.offsetY+'px';
   const remove=!containsPoint(progressionPanel.getBoundingClientRect(),x,y);
-  const cards=[...stepGrid.children];
+  const cards=savedCards();
   d.to=null;
   if(remove) d.to=-1;
   else if(containsPoint(stepGrid.getBoundingClientRect(),x,y)){
@@ -309,7 +340,7 @@ function finishDrag(event,drop){
 stepGrid.onpointerup=event=>finishDrag(event,true);
 stepGrid.onpointercancel=stepGrid.onlostpointercapture=event=>finishDrag(event,false);
 stepGrid.onkeydown=event=>{
-  const index=[...stepGrid.children].indexOf(event.target);
+  const index=savedCards().indexOf(event.target.parentElement);
   if(index<0) return;
   const next=event.key==='Delete'?-1:
     event.altKey&&event.key==='ArrowLeft'?Math.max(0,index-1):
@@ -317,7 +348,7 @@ stepGrid.onkeydown=event=>{
   if(next===null) return;
   event.preventDefault();
   editSteps(index,next);
-  (stepGrid.children[next<0?Math.min(index,progression.length-1):next]||el('stepAdd')).focus();
+  (savedCards()[next<0?Math.min(index,progression.length-1):next]?.firstElementChild||el('stepAdd')).focus();
 };
 
 const majorMoves=[[5,1],[7,1],[9,2],[2,2],[7,5],[4,2]];
@@ -365,14 +396,20 @@ el('next-suggestions').onchange=renderSuggestions;
 
 function draw(){structure();const practical=mode&&voicing===1&&type!==0;const maxOct=maxOctave(root,type,mode,voicing),minOct=minOctave(root,mode);octave=Math.max(minOct,Math.min(maxOct,octave));
 el('octLabel').textContent=practical?'Shape controls register':'Octave '+octave;el('octDown').disabled=practical||octave<=minOct;el('octUp').disabled=practical||octave>=maxOct;
-active('mode',mode);active('voicing',voicing===2?0:1);active('roots',root);active('types',type);const chord=resolveChord(root,type,octave,mode,voicing,variant);
-const {base,shape:a,count}=chord;
-variant=chord.variant;
-ns=chord.pitches;
-el('prevVariant').disabled=variant<=0||count<=1;el('nextVariant').disabled=variant>=count-1;el('prevVariant').textContent='− '+(mode?'Shape':'Inversion');el('nextVariant').textContent=(count?variant+1:0)+' / '+count+' +';
-el('name').textContent=type===0?note(base[0]):names[root]+types[type][1];el('status').textContent=mode&&!a?'No compact fingering for these pitches':mode&&voicing===2?'Exact pitches · muted strings ×':mode&&a?'Guitar bass: '+note(Math.min(...a.flatMap((x,i)=>x<0?[]:[tuning[i]+x]))):'';el('play').disabled=!ns.length;
-el('notes').innerHTML=ns.map((n,i)=>'<span style="color:'+colors[i]+'"><b>'+chordNote(n)+'</b><br>'+f(n).toFixed(1)+' Hz</span>').join('');
-el('instrument').setAttribute('aria-label',mode?'Guitar fingering in standard tuning':'Piano keys');el('instrument').innerHTML=mode?(a?fretboard(a,ns,voicing,type):'<text x="175" y="55" text-anchor="middle" fill="currentColor" font-size="12">No compact fingering in this octave</text>'):piano(ns);chart('overlay',ns.map((n,i)=>[[n],colors[i]]));chart('sum',ns.length?[[ns,'currentColor']]:[]);lissajous();renderProgression();renderSuggestions()}
-el('play').onclick=async()=>{try{audio ||= new (window.AudioContext||window.webkitAudioContext)();await audio.resume();voices.forEach(o=>{try{o.stop()}catch{}});voices=[];const t=audio.currentTime;ns.forEach(n=>{const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=f(n);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.25/ns.length,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+1.4);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+1.45);voices.push(o)})}catch{el('status').textContent='Audio is unavailable in this browser.'}};draw();
+active('mode',mode);active('voicing',voicing===2?0:1);active('roots',root);active('types',type);currentChord=resolveChord(root,type,octave,mode,voicing,variant);
+const {count}=currentChord;
+ns=currentChord.pitches;
+el('prevVariant').disabled=currentChord.variant<=0||count<=1;el('nextVariant').disabled=currentChord.variant>=count-1;el('prevVariant').textContent='− '+(mode?'Shape':'Inversion');el('nextVariant').textContent=(count?currentChord.variant+1:0)+' / '+count+' +';
+chart('overlay',ns.map((n,i)=>[[n],colors[i]]));chart('sum',ns.length?[[ns,'currentColor']]:[]);lissajous();renderProgression();renderSuggestions()}
+async function playChord(pitches){try{audio ||= new (window.AudioContext||window.webkitAudioContext)();await audio.resume();voices.forEach(o=>{try{o.stop()}catch{}});voices=[];const t=audio.currentTime;pitches.forEach(n=>{const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=f(n);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.25/pitches.length,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+1.4);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+1.45);voices.push(o)})}catch{
+  el('playStatus').textContent='Audio is unavailable in this browser.';
+  el('playStatus').hidden=false;
+}}
+draw();
+if(seedProgression){
+  progression.push(captureStep());
+  step=0;
+  renderProgression();
+}
 updateSliderFill(el('phase'));
-updateSliderFill(el('diagram-scale'));
+el('diagram-scale').oninput();
