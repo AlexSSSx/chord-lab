@@ -2,72 +2,61 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chords</title>
 <style>
 *{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:#101113;color:#d7d9df;font:14px -apple-system,BlinkMacSystemFont,system-ui,sans-serif}main{max-width:480px;margin:auto;padding:8px;display:grid;gap:5px}.panel{background:#1d1f23;border:1px solid #2b2e34;border-radius:12px;padding:6px}.buttons{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}.switch{display:grid;grid-template-columns:1fr 1fr;gap:3px}button,select{font:inherit;color:#c9cbd1;background:#292c32;border:1px solid transparent;border-radius:6px;min-width:0;padding:5px 2px}button{cursor:pointer;min-height:29px}button.active{background:#236fbd;color:#fff}button:disabled{opacity:.28;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #6db4ff}#types button:first-child{grid-column:span 6}#octaves{grid-template-columns:1fr 2fr 1fr;align-items:center;text-align:center}header{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;align-items:center;gap:4px;height:50px}#name{font-size:17px;font-weight:650;overflow-wrap:anywhere}#notes{display:flex;justify-content:center;align-items:center;gap:clamp(3px,1vw,10px);text-align:center;font-size:10px;font-variant-numeric:tabular-nums}#notes span{min-width:0;line-height:1.35;white-space:nowrap}#play{width:36px;justify-self:end;color:white;background:#236fbd;font-size:17px}svg{width:100%;display:block}#instrument{height:76px}#overlay,#sum{height:65px}.xy{display:grid;grid-template-columns:124px minmax(0,1fr);gap:10px;align-items:center}.xy svg{height:124px;width:124px}.xy-controls{display:grid;gap:2px;min-width:0}.xy-controls label{font-size:12px;color:#a9acb5}select{width:100%;font-size:12px;padding:5px}input[type=range]{width:100%;accent-color:#398ee8;margin:0}#status{font-size:10px;line-height:13px;height:13px;margin:0;color:#a9acb5;text-align:center;white-space:nowrap;overflow:hidden}#phaseLabel{font-variant-numeric:tabular-nums} @media(max-height:700px){main{gap:3px;padding:5px}.panel{padding:4px}button{min-height:26px;padding:3px 2px}#instrument{height:76px}#overlay,#sum{height:65px}.xy{grid-template-columns:106px minmax(0,1fr)}.xy svg{width:106px;height:106px}}
-#voicing{grid-template-columns:repeat(2,1fr)}</style><main>
+#voicing{grid-template-columns:repeat(2,1fr)}#progression summary{cursor:pointer;padding:4px;color:#aeb8c8}
+#steps{display:grid;grid-template-columns:repeat(var(--cards-per-row,4),minmax(0,1fr));gap:4px;padding:4px 0}
+#steps:empty{display:none}
+#steps button{min-width:0;padding:4px;text-align:left;border-color:#393d45;display:grid;align-content:space-between;overflow-wrap:anywhere}
+#steps button.active{background:#203c58;border-color:#6db4ff}
+.step-diagram{display:block;width:100%;aspect-ratio:350 / 104;margin-top:3px}
+.step-meta{display:block;font-size:10px;line-height:1.2;color:#c1cada}
+.step-unavailable{display:grid;place-items:center;font-size:11px;text-align:center}
+.progress-controls{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.progress-controls button{flex:1;padding-inline:6px;white-space:nowrap}
+#progressHint,#comparison,#progressStorage{margin:5px 0 0;font-size:12px;color:#aeb8c8}
+#next-chord-panel{display:grid;grid-template-columns:1fr;gap:4px;margin-top:6px;padding-top:6px;border-top:1px solid #34373d}
+#next-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(45px,1fr));gap:4px}
+#next-options[hidden],#next-hint[hidden]{display:none}
+#next-options button,#roots button.suggested{border-color:#6fbda1;color:#acf0d6;background:#203831}
+#next-hint{margin:0;color:#aeb8c8;font-size:12px}
+#graphs>summary{cursor:pointer;padding:4px;color:#aeb8c8}
+.graph-section{border-top:1px solid #34373d;padding:5px 0}
+.graph-section h2{margin:0 4px 3px;color:#aeb8c8;font-size:12px;font-weight:500}
+.progress-toggle,.diagram-scale{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px;padding:4px}
+.progress-toggle{min-height:36px;cursor:pointer}
+.progress-toggle input{appearance:none;-webkit-appearance:none;display:grid;align-items:center;width:39px;height:22px;margin:0;padding:2px;border:1px solid #777c86;border-radius:20px;background:#494d56;cursor:pointer}
+.progress-toggle input::before{content:"";width:16px;height:16px;border-radius:50%;background:#fff}
+.progress-toggle input:checked{background:#236fbd;border-color:#6db4ff}
+.progress-toggle input:checked::before{justify-self:end}
+.diagram-scale{font-size:12px;color:#aeb8c8}
+.diagram-scale input{grid-column:1 / -1;min-height:20px}
+</style><main>
 <div class="panel switch" id="mode"></div><div class="panel switch" id="voicing"></div><div class="panel buttons" id="roots"></div><div class="panel buttons" id="types"></div>
 <div class="panel switch" id="variants"><button id="prevVariant">−</button><button id="nextVariant">+</button></div><div id="octaves" class="panel switch"><button id="octDown" aria-label="Lower octave">−</button><span id="octLabel"></span><button id="octUp" aria-label="Higher octave">+</button></div><header class="panel"><span id="name">C</span><div id="notes"></div><button id="play" aria-label="Play chord">▶</button></header>
+<details class="panel" id="progression" open><summary id="progressTitle">Progression</summary>
+<div class="diagram-scale"><label for="diagram-scale">Diagram size</label><output id="cards-per-row" for="diagram-scale">4 per row</output>
+<input id="diagram-scale" type="range" min="0" max="3" step="1" value="0" aria-valuetext="4 per row"></div>
+<div id="steps" role="group" aria-label="Progression steps"></div>
+<div class="progress-controls">
+<button id="stepPrev" aria-label="Previous chord">←</button><button id="stepNext" aria-label="Next chord">→</button>
+<button id="stepAdd">Add current</button><button id="stepUpdate">Update step</button>
+</div><div class="progress-controls">
+<button id="stepLeft">Move left</button><button id="stepRight">Move right</button><button id="stepRemove">Remove</button>
+</div><p id="progressHint">Choose a chord above, then tap Add current.</p>
+<label class="progress-toggle">Compare with previous<input type="checkbox" role="switch" id="compare" aria-controls="comparison"></label>
+<p id="comparison" aria-live="polite" hidden></p><p id="progressStorage" role="status" hidden></p>
+<section id="next-chord-panel" aria-label="Next chord suggestions">
+<label class="progress-toggle">Suggest next chord<input type="checkbox" role="switch" id="next-suggestions" aria-controls="next-options"></label>
+<p id="next-hint" hidden></p>
+<div id="next-options" role="group" aria-label="Suggested chords" hidden></div>
+</section>
+</details>
 <svg class="panel" id="instrument" viewBox="0 0 350 104" aria-label="Instrument fingering"></svg>
-<details class="panel" id="structure" open><summary style="cursor:pointer;padding:3px 4px;color:#aeb8c8">Chord structure · root position</summary><svg id="formula" viewBox="0 0 350 105" style="width:100%;display:block" aria-label="Chord intervals in semitones"></svg></details>
-<svg class="panel" id="overlay" viewBox="0 0 350 95" aria-label="Individual overlapping sine waves"></svg>
-<svg class="panel" id="sum" viewBox="0 0 350 105" aria-label="Combined waveform"></svg><div class="panel xy"><svg id="xy" viewBox="0 0 150 150" aria-label="Lissajous curves"></svg><div class="xy-controls"><label for="scale">Time scale</label><select id="scale"><option value="5">5 ms</option><option value="20" selected>20 ms</option><option value="50">50 ms</option><option value="100">100 ms</option></select><label for="cycles">Lissajous cycles</label><select id="cycles"><option>1</option><option selected>4</option><option>8</option><option>16</option><option>32</option></select><select id="pair" aria-label="Note pair"></select><label for="phase" id="phaseLabel">XY Phase 0°</label><input id="phase" title="Visual phase only; does not change audio" type="range" min="0" max="360" value="0" step="1"></div></div><p id="status" role="status"></p>
+<p id="status" role="status"></p>
+<details class="panel" id="graphs" open><summary>Graphs</summary>
+<div class="graph-section"><h2>Chord structure · root position</h2><svg id="formula" viewBox="0 0 350 105" style="width:100%;display:block" aria-label="Chord intervals in semitones"></svg></div>
+<div class="graph-section"><svg id="overlay" viewBox="0 0 350 95" aria-label="Individual overlapping sine waves"></svg></div>
+<div class="graph-section"><svg id="sum" viewBox="0 0 350 105" aria-label="Combined waveform"></svg></div>
+<div class="graph-section"><div class="xy"><svg id="xy" viewBox="0 0 150 150" aria-label="Lissajous curves"></svg><div class="xy-controls"><label for="scale">Time scale</label><select id="scale"><option value="5">5 ms</option><option value="20" selected>20 ms</option><option value="50">50 ms</option><option value="100">100 ms</option></select><label for="cycles">Lissajous cycles</label><select id="cycles"><option>1</option><option selected>4</option><option>8</option><option>16</option><option>32</option></select><select id="pair" aria-label="Note pair"></select><label for="phase" id="phaseLabel">XY Phase 0°</label><input id="phase" title="Visual phase only; does not change audio" type="range" min="0" max="360" value="0" step="1"></div></div></div>
+</details>
 </main>
-<script>
-const names=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
-const letters=['C','D','E','F','G','A','B'], natural=[0,2,4,5,7,9,11], degrees=[[0,2,4],[0,2,4],[0,2,4],[0,2,4],[0,2,4,6],[0,2,4,6],[0,2,4,6],[0,1,4],[0,3,4],[0,2,4,5],[0,2,4,5],[0,2,4,8]];
-const types=[['Single','',[0]],['Major','',[0,4,7]],['Minor','m',[0,3,7]],['dim','dim',[0,3,6]],['aug','aug',[0,4,8]],['7','7',[0,4,7,10]],['maj7','maj7',[0,4,7,11]],['m7','m7',[0,3,7,10]],['sus2','sus2',[0,2,7]],['sus4','sus4',[0,5,7]],['6','6',[0,4,7,9]],['m6','m6',[0,3,7,9]],['add9','add9',[0,4,7,14]]];
-const colors=['#438bd1','#d48a31','#37a27b','#a775c9','#d65e76','#698d94'], tuning=[40,45,50,55,59,64], pc=n=>n%12;
-const el=id=>document.getElementById(id), f=n=>440*2**((n-69)/12), note=n=>names[pc(n)]+(Math.floor(n/12)-1);
-let variant=0, timeMs=20, cycles=4; let root=0,type=1,octave=4,mode=0,voicing=2,pair=-1,phase=0,ns=[],audio,voices=[];const cache=new Map();
-function chordNote(n){return note(n)}
-function buttons(id,labels,choose){labels.forEach((label,i)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{choose(i);variant=0;pair=-1;draw()};el(id).append(b)})}
-buttons('mode',['Piano','Guitar'],i=>mode=i);buttons('voicing',['Pure','Voicing'],i=>voicing=i===0?2:1);buttons('roots',names,i=>root=i);buttons('types',types.map(t=>t[0]),i=>type=i);
-function active(id,n){[...el(id).children].forEach((b,i)=>{b.classList.toggle('active',i===n);b.setAttribute('aria-pressed',i===n)})}
-function guitar(r,intervals){
-const key=r+':'+intervals.join(',');if(cache.has(key))return cache.get(key);
-const wanted=new Set(intervals.map(n=>(r+n)%12)), found=[];
-const options=tuning.map(n=>[-1,...Array.from({length:25},(_,i)=>i).filter(i=>wanted.has(pc(n+i)))]);
-function fingers(a){let count=a.filter(x=>x>0).length;for(let fret of new Set(a.filter(x=>x>0))){let indices=a.map((x,i)=>x===fret?i:-1).filter(i=>i>=0);if(indices.length>1&&a.slice(indices[0],indices.at(-1)+1).every(x=>x>=fret))count-=indices.length-1;}return count}
-function visit(a){if(a.length<6){for(const x of options[a.length]){const next=[...a,x],p=next.filter(v=>v>0);if(!p.length||Math.max(...p)-Math.min(...p)<=3)visit(next)}return}
-const played=a.flatMap((x,i)=>x<0?[]:[tuning[i]+x]);if(new Set(played.map(pc)).size!==wanted.size||fingers(a)>4)return;
-const first=a.findIndex(x=>x>=0),last=a.length-1-[...a].reverse().findIndex(x=>x>=0);if(a.slice(first,last+1).includes(-1))return;
-const bass=Math.min(...played), high=Math.max(...a), cost=(pc(bass)===r?0:20)+(6-played.length)*5+high*.5+fingers(a)*.5;found.push({a,bass,cost,played});}
-visit([]);found.sort((a,b)=>a.bass-b.bass||a.cost-b.cost);const unique=new Map();for(const x of found){const k=x.played.slice().sort((a,b)=>a-b).join(',');if(!unique.has(k)||unique.get(k).cost>x.cost)unique.set(k,x)}const result=[...unique.values()].sort((a,b)=>a.bass-b.bass||a.cost-b.cost);cache.set(key,result);return result}
-function wave(notes){const steps=Math.max(700,Math.ceil(Math.max(...notes.map(f))*timeMs/1000*48));return Array.from({length:steps+1},(_,i)=>{let t=i/steps*timeMs/1000,y=45-39*notes.reduce((s,n)=>s+Math.sin(2*Math.PI*f(n)*t),0)/notes.length;return (i?'L':'M')+(8+i/steps*334).toFixed(2)+','+y.toFixed(2)}).join(' ')}
-function chart(id,series){let s='';for(let i=0;i<5;i++){let x=8+i*83.5;s+='<line x1="'+x+'" x2="'+x+'" y1="2" y2="88" stroke="currentColor" opacity=".12"/>';if(id==='sum')s+='<text x="'+x+'" y="101" text-anchor="'+(i===0?'start':i===4?'end':'middle')+'" font-size="9" fill="currentColor">'+i*timeMs/4+(i===4?' ms':'')+'</text>'}s+='<path d="M8 45H342" stroke="currentColor" opacity=".25"/>';series.forEach(([notes,color])=>s+='<path d="'+wave(notes)+'" fill="none" stroke="'+color+'" stroke-width="1.6"/>');el(id).innerHTML=s}
-function lissajous(){
-const pairs=ns.length===1?[[0,0]]:[];for(let i=0;i<ns.length;i++)for(let j=i+1;j<ns.length;j++)pairs.push([i,j]);
-if(pair>=pairs.length)pair=-1;
-el('pair').innerHTML=ns.length===1?'<option value="-1">Self / phase</option>':'<option value="-1">All pairs</option>'+pairs.map(([i,j],k)=>'<option value="'+k+'">'+chordNote(ns[i])+' / '+chordNote(ns[j])+' · '+(i+1)+'–'+(j+1)+'</option>').join('');
-el('pair').value=String(pair);
-let s='<rect x="3" y="3" width="144" height="144" rx="3" fill="#101010" stroke="#aaa"/>';
-pairs.forEach(([i,j],k)=>{if(pair!==-1&&pair!==k)return;const a=f(ns[i]),b=f(ns[j]);const duration=cycles/Math.min(a,b);const steps=Math.max(900,Math.ceil(duration*Math.max(a,b)*48));const path=Array.from({length:steps+1},(_,p)=>{const t=p/steps*duration;return(p?'L':'M')+(75+66*Math.sin(2*Math.PI*a*t)).toFixed(2)+','+(75-66*Math.sin(2*Math.PI*b*t+phase*Math.PI/180)).toFixed(2)}).join(' ');s+='<path d="'+path+'" stroke="'+colors[k%colors.length]+'" stroke-width="1.25" opacity="'+(pair===-1?.78:1)+'" fill="none"/>'});el('xy').innerHTML=s}
-el('phase').oninput=()=>{phase=Number(el('phase').value);el('phaseLabel').textContent='XY Phase '+phase+'°';lissajous()};
-el('pair').onchange=()=>{pair=Number(el('pair').value);lissajous()};
-function piano(){const low=Math.min(...ns),high=Math.max(...ns);const all=Array.from({length:88},(_,i)=>21+i).filter(n=>[0,2,4,5,7,9,11].includes(pc(n)));let k=all.findIndex(n=>n>low)-1;if(k<0)k=0;let start=Math.max(0,k-[0,2,4,5,7,9,11].indexOf(pc(all[k])));while(start<k&&all[start+14]<high)start++;start=Math.min(start,all.length-15);const white=all.slice(start,start+15);let s='',w=350/white.length;white.forEach((n,i)=>s+='<rect x="'+(i*w+.5)+'" y="8" width="'+(w-1)+'" height="88" rx="2" stroke="#888" fill="'+(colors[ns.indexOf(n)]||'#fafafa')+'"/><text x="'+(i*w+w/2)+'" y="88" text-anchor="middle" font-size="8" fill="#333">'+names[pc(n)]+'</text>');white.forEach((n,i)=>{if(white[i+1]-n===2)s+='<rect x="'+((i+1)*w-w*.32)+'" y="8" width="'+w*.64+'" height="55" rx="2" fill="'+(colors[ns.indexOf(n+1)]||'#252525')+'"/>'});return s}
-function fretboard(a){let s='',idx=0;const positive=a.filter(x=>x>0),start=positive.length?Math.max(1,Math.min(...positive)):1;let base=start<=2?1:start; if(positive.length&&Math.max(...positive)>base+3)base=Math.max(...positive)-3;
-for(let j=0;j<=4;j++){let x=70+j*59;s+='<line x1="'+x+'" y1="12" x2="'+x+'" y2="91" stroke="currentColor" opacity=".55"/>';if(j<4)s+='<text x="'+(x+29.5)+'" y="10" text-anchor="middle" font-size="9" fill="currentColor">'+(base+j)+'</text>'}
-for(let i=0;i<6;i++){let k=5-i,y=19+i*14,x=a[k];s+='<line x1="48" y1="'+y+'" x2="306" y2="'+y+'" stroke="currentColor" opacity=".4"/><text x="8" y="'+(y+3)+'" font-size="10" fill="currentColor">'+note(tuning[k])+'</text>';let color=x<0?'currentColor':colors[(voicing===2||type===0)?ns.indexOf(tuning[k]+x):a.slice(0,k).filter(v=>v>=0).length];if(x<=0)s+='<text x="48" y="'+(y+4)+'" text-anchor="middle" font-size="13" fill="'+color+'">'+(x<0?'×':'○')+'</text>';else s+='<circle cx="'+(70+(x-base+.5)*59)+'" cy="'+y+'" r="6" fill="'+color+'"/>'; }
-return s}
-function basicShapes(notes){
-const found=[];function visit(i,a,left){if(i===6){if(left.length)return;const pos=a.filter(x=>x>0);if(pos.length&&Math.max(...pos)-Math.min(...pos)>3)return;found.push(a);return;}if(left.length>6-i)return;visit(i+1,[...a,-1],left);for(const n of left){const fret=n-tuning[i];if(fret>=0&&fret<=24)visit(i+1,[...a,fret],left.filter(x=>x!==n));}}
-visit(0,[],notes);const score=a=>{const p=a.filter(x=>x>0), first=a.findIndex(x=>x>=0),last=a.length-1-[...a].reverse().findIndex(x=>x>=0);return (p.length?Math.max(...p):0)+3*a.slice(first,last+1).filter(x=>x<0).length+(p.length?Math.max(...p)-Math.min(...p):0)};return found.sort((a,b)=>score(a)-score(b));}
-function singleGuitar(n){const options=tuning.map((m,i)=>({i,fret:n-m})).filter(x=>x.fret>=0&&x.fret<=24).sort((a,b)=>a.fret-b.fret);if(!options.length)return null;return tuning.map((_,i)=>i===options[0].i?options[0].fret:-1)}
-el('scale').onchange=()=>{timeMs=Number(el('scale').value);draw()};el('cycles').onchange=()=>{cycles=Number(el('cycles').value);lissajous()};el('prevVariant').onclick=()=>{variant--;draw()};el('nextVariant').onclick=()=>{variant++;draw()};
-el('octDown').onclick=()=>{if(octave>minOctave())octave--;variant=0;draw()};
-el('octUp').onclick=()=>{if(octave<maxOctave())octave++;variant=0;draw()};
-const common={ '0:1':[-1,3,2,0,1,0], '2:1':[-1,-1,0,2,3,2], '4:1':[0,2,2,1,0,0], '5:1':[1,3,3,2,1,1], '7:1':[3,2,0,0,0,3], '9:1':[-1,0,2,2,2,0], '11:1':[-1,2,4,4,4,2], '9:2':[-1,0,2,2,1,0], '4:2':[0,2,2,0,0,0], '2:2':[-1,-1,0,2,3,1], '0:2':[-1,3,5,5,4,3], '5:2':[1,3,3,1,1,1], '7:2':[3,5,5,3,3,3], '11:2':[-1,2,4,4,3,2], '0:5':[-1,3,2,3,1,3], '2:5':[-1,-1,0,2,1,2], '4:5':[0,2,0,1,0,0], '7:5':[3,2,0,0,0,1], '9:5':[-1,0,2,0,2,0], '11:5':[-1,2,1,2,0,2], '0:6':[-1,3,2,0,0,0], '9:7':[-1,0,2,0,1,0], '4:7':[0,2,0,0,0,0], '2:9':[-1,-1,0,2,3,3], '2:8':[-1,-1,0,2,3,0] };
-function ranked(){let list=guitar(root,types[type][2]).slice().sort((a,b)=>a.cost-b.cost||a.bass-b.bass);let c=common[root+':'+type];if(c){let played=c.flatMap((x,i)=>x<0?[]:[tuning[i]+x]);list=[{a:c,played},...list.filter(x=>x.played.slice().sort((a,b)=>a-b).join()!=played.slice().sort((a,b)=>a-b).join())]}return list}
-function minOctave(){return mode?Math.ceil((40-root)/12)-1:Math.ceil((21-root)/12)-1}
-function maxOctave(){let offsets=types[type][2];let top=Math.max(...offsets);if(!mode&&voicing===1&&type!==0){let a=offsets.slice();for(let i=1;i<offsets.length;i++){let n=a.shift();while(n<=a[a.length-1])n+=12;a.push(n);top=Math.max(top,...a)}}return Math.floor(((mode?88:108)-root-top)/12)-1}
-function structure(){const offsets=types[type][2], labels=[['R'],['R','3','5'],['R','♭3','5'],['R','♭3','♭5'],['R','3','♯5'],['R','3','5','♭7'],['R','3','5','7'],['R','♭3','5','♭7'],['R','2','5'],['R','4','5'],['R','3','5','6'],['R','♭3','5','6'],['R','3','5','9']][type];const x=n=>21+n*22;let h='<text x="12" y="12" font-size="10" fill="currentColor">Formula: '+offsets.join(' · ')+' (semitones)</text><path d="M21 53 H329" stroke="#62666e"/>';for(let n=0;n<=14;n++)h+=`<path d="M${x(n)} 46 V60" stroke="#62666e"/><text x="${x(n)}" y="73" font-size="9" text-anchor="middle" fill="#a1a5ad">${n}</text>`;offsets.forEach((n,i)=>{h+=`<circle cx="${x(n)}" cy="53" r="5" fill="${i?'#75b6ff':'#236fbd'}"/><text x="${x(n)}" y="89" font-size="10" text-anchor="middle" fill="#91c5ff">${names[(root+n)%12]}</text><text x="${x(n)}" y="101" font-size="9" text-anchor="middle" fill="#a1a5ad">${labels[i]}</text>`;if(i){let a=x(offsets[i-1]),b=x(n);h+=`<path d="M${a} 43 V32 H${b} V43" fill="none" stroke="#75b6ff"/><text x="${(a+b)/2}" y="28" font-size="10" text-anchor="middle" fill="#91c5ff">${n-offsets[i-1]}</text>`}});el('formula').innerHTML=h;}
-function draw(){structure();const practical=mode&&voicing===1&&type!==0;const maxOct=maxOctave(),minOct=minOctave();octave=Math.max(minOct,Math.min(maxOct,octave));
-el('octLabel').textContent=practical?'Shape controls register':'Octave '+octave;el('octDown').disabled=practical||octave<=minOct;el('octUp').disabled=practical||octave>=maxOct;
-active('mode',mode);active('voicing',voicing===2?0:1);active('roots',root);active('types',type);let base=types[type][2].map(n=>12*(octave+1)+root+n),a=null,count=1;
-if(practical){let choices=ranked();count=choices.length;variant=Math.max(0,Math.min(count-1,variant));let choice=choices[variant];ns=choice?choice.played:[];a=choice?choice.a:null;}
-else if(mode){ns=base;let exact=basicShapes(base);count=exact.length;variant=Math.max(0,Math.min(count-1,variant));a=exact[variant]||null;}
-else {ns=base.slice();if(voicing===1&&type!==0){count=base.length;variant=Math.max(0,Math.min(count-1,variant));for(let i=0;i<variant;i++){let n=ns.shift();while(n<=ns[ns.length-1])n+=12;ns.push(n)}}}
-el('prevVariant').disabled=variant<=0||count<=1;el('nextVariant').disabled=variant>=count-1;el('prevVariant').textContent='− '+(mode?'Shape':'Inversion');el('nextVariant').textContent=(count?variant+1:0)+' / '+count+' +';
-el('name').textContent=type===0?note(base[0]):names[root]+types[type][1];el('status').textContent=mode&&!a?'No compact fingering for these pitches':mode&&voicing===2?'Exact pitches · muted strings ×':mode&&a?'Guitar bass: '+note(Math.min(...a.flatMap((x,i)=>x<0?[]:[tuning[i]+x]))):'';el('play').disabled=!ns.length;
-el('notes').innerHTML=ns.map((n,i)=>'<span style="color:'+colors[i]+'"><b>'+chordNote(n)+'</b><br>'+f(n).toFixed(1)+' Hz</span>').join('');
-el('instrument').setAttribute('aria-label',mode?'Guitar fingering in standard tuning':'Piano keys');el('instrument').innerHTML=mode?(a?fretboard(a):'<text x="175" y="55" text-anchor="middle" fill="currentColor" font-size="12">No compact fingering in this octave</text>'):piano();chart('overlay',ns.map((n,i)=>[[n],colors[i]]));chart('sum',ns.length?[[ns,'currentColor']]:[]);lissajous()}
-el('play').onclick=async()=>{try{audio ||= new (window.AudioContext||window.webkitAudioContext)();await audio.resume();voices.forEach(o=>{try{o.stop()}catch{}});voices=[];const t=audio.currentTime;ns.forEach(n=>{const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=f(n);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.25/ns.length,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+1.4);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+1.45);voices.push(o)})}catch{el('status').textContent='Audio is unavailable in this browser.'}};draw();
-</script></html>
+<script src="./app.js"></script></html>
